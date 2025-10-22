@@ -1,0 +1,32 @@
+#!/bin/bash
+# Simple script to install Docker, enable it, and run Apache with a custom page (CentOS/Amazon Linux)
+
+echo "Updating system..."
+sudo yum update -y
+
+echo "Installing Docker..."
+sudo yum install -y docker
+
+echo "Starting Docker..."
+sudo systemctl start docker
+
+echo "Enabling Docker to start on boot..."
+sudo systemctl enable docker
+
+echo "Pulling Apache (httpd) image..."
+sudo docker pull httpd
+
+echo "Creating a custom webpage..."
+echo "<h1>Welcome to Learnly Server</h1>" > index.html
+
+echo "Running Apache container with custom page..."
+sudo docker run -d --name my-apache -p 80:80 -v $(pwd)/index.html:/usr/local/apache2/htdocs/index.html httpd
+
+# Get system IP address
+IP=$(hostname -I | awk '{print $1}')
+
+echo "----------------------------------"
+echo "Apache is running in Docker!"
+echo "Visit: http://$IP"
+echo "----------------------------------"
+
